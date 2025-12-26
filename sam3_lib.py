@@ -11,18 +11,24 @@ register_heif_opener()
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-device = "mps" if torch.backends.mps.is_built() else "cpu"
+if torch.backends.mps.is_built():
+    device = "mps"
+elif torch.cuda.is_available():
+    device = "cuda:0"
+else:
+    device = "cpu"
 print(f"Using device: {device}")
 torch.autocast(device, dtype=torch.bfloat16).__enter__()
 
 print("Loading model...")
-model = build_sam3_image_model(bpe_path="/Users/aidan/projects/2025/fall/dino_entity_identification/sam3/assets/bpe_simple_vocab_16e6.txt.gz")
+model = build_sam3_image_model()
 model.to(device)
 processor = Sam3Processor(model, confidence_threshold=0.5)
 print("Model loaded.")
 
 def segment_image(img_bytes: bytes, prompts: list[str], viz_dir: Path | None = None):
     img = Image.open(io.BytesIO(img_bytes))
+    img = img.convert("RGB")
     inference_state = processor.set_image(img)
     outputs = {}
     for prompt in prompts:
@@ -37,8 +43,8 @@ def segment_image(img_bytes: bytes, prompts: list[str], viz_dir: Path | None = N
         outputs[prompt] = {
             "original_height": out["original_height"],
             "original_width": out["original_width"],
-            "masks_logits": out["masks_logits"].cpu().float().numpy(),
-            "masks": out["masks"].cpu().float().numpy(),
+            # "masks_logits": out["masks_logits"].cpu().float().numpy(),  # Makes file sizes huge
+            "masks": out["masks"].cpu().numpy(),
             "boxes": out["boxes"].cpu().float().numpy(),
             "scores": out["scores"].cpu().float().numpy(),
         }

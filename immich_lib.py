@@ -6,8 +6,21 @@ import casefy
 from typing import Any
 dotenv.load_dotenv()
 from tqdm import tqdm
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 IMMICH_API_KEY: str | None = os.getenv("IMMICH_API_KEY")
 IMMICH_API_URL: str | None = os.getenv("IMMICH_API_URL")
+
+retry_strategy = Retry(
+    total=5,  # Total number of retries
+    backoff_factor=1,  # Factor for exponential backoff (e.g., 0.5s, 1s, 2s)
+    status_forcelist=[429, 500, 502, 503, 504, 530],  # HTTP status codes to retry on
+    allowed_methods=["HEAD", "GET", "PUT", "DELETE", "OPTIONS", "TRACE"] # Methods to retry
+)
+adapter = HTTPAdapter(max_retries=retry_strategy)
+session = requests.Session()
+session.mount("http://", adapter)
+session.mount("https://", adapter)
 
 assert IMMICH_API_KEY is not None, "IMMICH_API_KEY is not set"
 assert IMMICH_API_URL is not None, "IMMICH_API_URL is not set"
@@ -76,7 +89,7 @@ def iterate_assets(imgs_only: bool = False):
     """
     page = 1
     while True:
-        res = requests.post(make_immich_url("search/metadata"), data={"page": page}, headers=make_immich_headers())
+        res = session.post(make_immich_url("search/metadata"), data={"page": page}, headers=make_immich_headers())
         res.raise_for_status()
         assets = res.json()["assets"]
         for asset in assets["items"]:
@@ -86,12 +99,12 @@ def iterate_assets(imgs_only: bool = False):
             if imgs_only and asset_obj.type != "IMAGE":
                 continue
             yield asset_obj
-        if assets["nextPage"] == "null":
+        if assets["nextPage"] == "null" or assets["nextPage"] is None:
             break
         page = int(assets["nextPage"])
 
 def get_asset(image_id: str):
-    res = requests.get(make_immich_url(f"assets/{image_id}"), headers=make_immich_headers())
+    res = session.get(make_immich_url(f"assets/{image_id}"), headers=make_immich_headers())
     res.raise_for_status()
     asset = res.json()
     # Convert the keys to snake_case to align with the Asset dataclass
@@ -99,7 +112,7 @@ def get_asset(image_id: str):
     return Asset(**asset)
 
 def get_image_bytes(image_id: str):
-    res = requests.get(get_download_url(image_id), headers=make_immich_headers())
+    res = session.get(get_download_url(image_id), headers=make_immich_headers())
     res.raise_for_status()
     return res.content
     
