@@ -1,0 +1,95 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "envFile": "${workspaceFolder}/.projenv"
+        },
+        {
+            "name": "Segment Asset",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "dino_reid",
+            "args": [
+                "segment-asset",
+                "https://photos.aidandevelops.com/photos/2ff86311-e739-4eef-99eb-61a2c033db56",
+                "${workspaceFolder}/test.png",
+                // "--viz-prompt",
+                // "face"
+            ],
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            },
+            "envFile": "${workspaceFolder}/.projenv"
+        },
+        {
+            "name": "Segment All Assets",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "dino_reid",
+            "args": [
+                "segment-all-assets",
+                "test_1",
+                "${workspaceFolder}/experiments",
+                "cuda:0",
+                "--visualize"
+            ],
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            },
+            "envFile": "${workspaceFolder}/.projenv"
+        },
+        {
+            "name": "Visualize DINO PCA",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "dino_reid",
+            "args": [
+                "viz-dino-pca",
+                "https://photos.aidandevelops.com/search/photos/6107f7ca-cd7a-4f0a-9f86-2db01cf5f520?query=%7B%22query%22:%22Group%22%7D",
+                "${workspaceFolder}/pca.png",
+                "--alpha", "0.5",
+                "--device", "cuda:1",
+                // "--checkpoint", "facebook/dinov3-vith16plus-pretrain-lvd1689m",
+                "--checkpoint", "facebook/dinov3-vit7b16-pretrain-lvd1689m",
+                "--side-len", "2048"
+            ],
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            },
+            "envFile": "${workspaceFolder}/.projenv"
+        },
+        {
+            "name": "Visualize Segmented DINO PCA",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "dino_reid",
+            "args": [
+                "viz-segmented-dino-pca",
+                "https://photos.aidandevelops.com/photos/6476ada7-06d6-4141-a2a1-60392eae0d3f",
+                "${workspaceFolder}/pca_segmented.png",
+                "--alpha", "0.5",
+                "--device", "cuda:1",
+                "--checkpoint", "facebook/dinov3-vith16plus-pretrain-lvd1689m",
+                // "--checkpoint", "facebook/dinov3-vit7b16-pretrain-lvd1689m",
+                "--require-total-overlap",
+                "--side-len", "2048"
+            ],
+            "console": "integratedTerminal",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            },
+            "envFile": "${workspaceFolder}/.projenv"
+        }
+    ]
+}

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dino_reid"
+version = "0.1.0"
+authors = [
+  { name="Aidan Dempster", email="aidan.dempster@gmail.com" },
+]
+description = "DINOv3-based re-identification and labeling tool"
+readme = "readme.md"
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "torch",
+    "numpy",
+    "Pillow",
+    "pillow-heif",
+    "scikit-learn",
+    "umap-learn",
+    "matplotlib",
+    "huggingface_hub",
+    "python-dotenv",
+    "requests",
+    "casefy",
+    "tqdm",
+    "opencv-python",
+    "typer"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/Veldrovive/dino_entity_id"
+
+[project.scripts]
+dino-reid = "dino_reid.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
